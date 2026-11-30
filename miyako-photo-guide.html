@@ -1529,11 +1529,23 @@
     .spot-forecast-rating-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
     .spot-forecast-rating-header h3 { margin: 0; }
     .spot-forecast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
-    .spot-forecast-card { padding: 8px 10px; border: 1px solid var(--border-glass); border-radius: 10px; }
+    .spot-forecast-card {
+      display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; align-items: center;
+      padding: 8px 10px; border: 1px solid var(--border-glass); border-radius: 10px; }
     .spot-forecast-card h4 { font-size: .92rem; }
-    .spot-forecast-card-title { display: flex; align-items: baseline; gap: 6px; }
-    .spot-forecast-card-title h4 { min-width: 0; overflow-wrap: anywhere; }
-    .spot-forecast-rating { font-size: .78rem; white-space: nowrap; }
+    .spot-forecast-details { min-width: 0; overflow-wrap: anywhere; }
+    .spot-forecast-district { display: inline-block; margin-inline-start: .4em; color: #d8e8fc; font-size: .74rem; font-weight: 500; }
+    .spot-forecast-rating { font-size: .7rem; text-align: center; overflow-wrap: anywhere; }
+    .spot-forecast-rating .emoji-rating { font-size: .64rem; gap: 0; }
+    .spot-forecast-rating.has-score {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 2px;
+      border-radius: 8px;
+    }
+    .spot-forecast-score {
+      color: var(--spot-score-color);
+      color: color-mix(in srgb, var(--spot-score-color) 55%, #fff);
+      font-size: 1.5rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums;
+    }
     .spot-forecast-card p { margin: 3px 0 0; font-size: .8rem; overflow-wrap: anywhere; }
 
     .spot-map-link {
@@ -6946,6 +6958,7 @@
         ranked.push({ card, grade: grade ?? -1, score: score ?? -1 });
         const rating = card.querySelector(".spot-forecast-rating");
         rating.replaceChildren();
+        rating.classList.toggle("has-score", score !== null);
         rating.hidden = !row;
         if (!row) {
           metrics.textContent = !time ? "—"
@@ -6953,7 +6966,15 @@
           continue;
         }
         if (score === null) rating.textContent = "評価データなし";
-        else rating.innerHTML = renderEmojiRating(grade, item.isNight) + " " + score + "%";
+        else {
+          const palette = getUmiJudgeInfo(score);
+          rating.style.setProperty("--spot-score-color", palette.color);
+          const percentage = document.createElement("strong");
+          percentage.className = "spot-forecast-score";
+          percentage.textContent = score + "%";
+          rating.append(percentage);
+          rating.insertAdjacentHTML("beforeend", renderEmojiRating(grade, item.isNight));
+        }
         const weather = getWeatherCodeInfo(row.weather_code, row.is_day === 0);
         const direction = getDirectionName16(row.wind_direction_10m).jp;
         metrics.textContent = weather.icon + " " + weather.text + " · " + row.temperature_2m.toFixed(1) +
@@ -7039,6 +7060,7 @@
           if (day) selectDay(day.dayIdx, day.firstIdxOfDay + (hourlyData[selectedIndex]?.hourNum ?? 0));
         });
       });
+      const districtsByName = new Map(SPOTS.map(spot => [spot.name, spot.district]));
       const grid = document.getElementById("spotForecastGrid");
       for (const name of Object.keys(SPOT_FORECAST_POINTS)) {
         const card = document.createElement("section");
@@ -7046,20 +7068,27 @@
         card.dataset.spot = name;
         const heading = document.createElement("h4");
         heading.textContent = name;
+        const district = districtsByName.get(name);
+        if (district) {
+          const label = document.createElement("span");
+          label.className = "spot-forecast-district";
+          label.textContent = "（" + district + "）";
+          heading.append(label);
+        }
         const rating = document.createElement("div");
         rating.className = "spot-forecast-rating";
         rating.hidden = true;
-        const title = document.createElement("div");
-        title.className = "spot-forecast-card-title";
-        title.append(heading, rating);
+        const details = document.createElement("div");
+        details.className = "spot-forecast-details";
         const rainWind = document.createElement("p");
         rainWind.hidden = true;
-        card.append(title, document.createElement("p"), rainWind);
+        details.append(heading, document.createElement("p"), rainWind);
+        card.append(details, rating);
         const representative = SPOT_FORECAST_POINTS[name][2];
         if (representative) {
           const note = document.createElement("small");
           note.textContent = "予報地点：" + representative;
-          card.append(note);
+          details.append(note);
         }
         grid.append(card);
       }
