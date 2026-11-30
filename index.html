@@ -275,6 +275,8 @@
       font-size: .78rem;
       cursor: pointer;
     }
+    #spotForecastRatingHours .condition-hour-date { font-size: .68rem; color: #e5efff; white-space: nowrap; }
+    #spotForecastRatingHours .condition-hour-day-start { border-inline-start: 2px solid #67e8f9; }
     .condition-rating-hours .emoji-rating { font-size: .44rem; line-height: 9px; gap: 0; }
     .condition-hour-score { font-weight: 700; color: #b7fff1; }
     .condition-hour-score.is-high {
@@ -6241,13 +6243,17 @@
 
     const hourlyRatingState = new WeakMap();
 
-    function renderConditionRatings(strip, item) {
+    function renderConditionRatings(strip, item, forecastDates = null) {
       const summary = dailySummaries[selectedDayIdx];
       if (!summary || !item) return;
+      const rangeKey = forecastDates ? forecastDates.join("/") : item.dateStr;
       const state = hourlyRatingState.get(strip);
-      if (state?.data !== hourlyData || state.date !== item.dateStr) {
+      if (state?.data !== hourlyData || state.rangeKey !== rangeKey) {
         const start = summary.firstIdxOfDay;
-        strip.replaceChildren(...hourlyData.slice(start, start + 24).map(hour => {
+        const hours = forecastDates
+          ? hourlyData.filter(hour => forecastDates.includes(hour.dateStr) && !hour.isClimateRef)
+          : hourlyData.slice(start, start + 24);
+        strip.replaceChildren(...hours.map((hour, index) => {
           const button = document.createElement("button");
           button.type = "button";
           button.dataset.hourIndex = String(hour.idx);
@@ -6257,17 +6263,27 @@
           score.className = "condition-hour-score";
           score.classList.toggle("is-high", hour.score5 >= 3.5 && hour.rawScore >= 70);
           score.textContent = hour.rawScore + "%";
-          button.setAttribute("aria-label", hour.hourStr + "の撮影適性 " + hour.rawScore + "%、5段階中 " + hour.score5.toFixed(1));
+          const [, month, day] = hour.dateStr.split("-").map(Number);
+          const dateLabel = month + "/" + day;
+          if (forecastDates && hour.dateStr !== hours[index - 1]?.dateStr) {
+            const date = document.createElement("span");
+            date.className = "condition-hour-date";
+            date.textContent = dateLabel;
+            button.classList.add("condition-hour-day-start");
+            button.append(date);
+          }
+          const accessibleTime = forecastDates ? dateLabel + " " + hour.hourStr : hour.hourStr;
+          button.setAttribute("aria-label", accessibleTime + "の撮影適性 " + hour.rawScore + "%、5段階中 " + hour.score5.toFixed(1));
           button.append(time, score);
           button.insertAdjacentHTML("beforeend", renderEmojiRating(hour.score5, hour.isNight));
           button.addEventListener("click", () => selectHour(hour.idx));
           return button;
         }));
-        hourlyRatingState.set(strip, { data: hourlyData, date: item.dateStr });
+        hourlyRatingState.set(strip, { data: hourlyData, rangeKey });
       }
       const current = strip.querySelector('[data-hour-index="' + item.idx + '"]');
       const previous = strip.querySelector("[aria-current]");
-      if (!current || current === previous) return;
+      if (!current || current === previous || (forecastDates && !strip.clientWidth)) return;
       previous?.removeAttribute("aria-current");
       current.setAttribute("aria-current", "time");
       if (strip.clientWidth) {
@@ -6910,10 +6926,10 @@
         const [, month, day] = date.split("-").map(Number);
         button.textContent = month + "/" + day;
         button.setAttribute("aria-label", date.replaceAll("-", "/"));
-        button.disabled = !dailySummaries.some(day => day.date === date);
+        button.disabled = !dailySummaries.some(day => day.date === date && !day.isClimateRef);
         button.setAttribute("aria-pressed", String(date === item?.dateStr));
       });
-      renderConditionRatings(document.getElementById("spotForecastRatingHours"), item);
+      renderConditionRatings(document.getElementById("spotForecastRatingHours"), item, dates);
       const currentOrder = [...grid.children];
       const cardsByName = new Map(currentOrder.map(card => [card.dataset.spot, card]));
       const ranked = [];
