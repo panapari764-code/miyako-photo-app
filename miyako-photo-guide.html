@@ -683,6 +683,10 @@
     }
 
     /* 潮汐ボックス */
+    .tide-location { display: flex; align-items: center; gap: 8px; margin-block: 6px; }
+    .tide-location select { flex: 1; min-width: 0; min-height: 44px; color: var(--text-main); background: #101d33; border: 1px solid var(--border-glass); border-radius: 8px; padding: 4px 8px; font: inherit; }
+    .tide-source { margin: 3px 0 6px; font-size: .76rem; color: var(--text-sub); }
+    .tide-source a { color: inherit; }
     .tide-box {
       background: rgba(14, 165, 233, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.26);
@@ -2231,8 +2235,18 @@
 
         <section class="tide-box condition-tide" aria-labelledby="conditionTideHeading">
           <div class="tide-header">
-            <h3 id="conditionTideHeading">潮位・満干潮（平良推算）</h3>
+            <h3 id="conditionTideHeading">潮位・満干潮</h3>
             <span class="tide-name-badge" id="tideNameBadge">--潮</span>
+          </div>
+          <div class="tide-location">
+            <label for="tideLocationSelect">潮位地点</label>
+            <select id="tideLocationSelect">
+              <option value="hirara">平良</option>
+              <option value="ikema">池間島</option>
+              <option value="irabu">伊良部島</option>
+              <option value="kurima">来間島</option>
+              <option value="higashi">東平安名崎</option>
+            </select>
           </div>
           <div class="tide-grid">
             <div class="tide-col">
@@ -2252,6 +2266,8 @@
             <span style="left:75%">18:00</span>
             <span style="left:100%">24:00</span>
           </div>
+          <p class="tide-source" id="tideSourceStatus" role="status">平良の簡易推算 · アプリ独自の潮位基準</p>
+          <p class="tide-source" id="marineTideCredit" hidden><a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">Open-Meteo Marine</a> / <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">Copernicus Marine</a>（約8 km格子）</p>
         </section>
       </section>
 
@@ -2546,7 +2562,7 @@
     </section>
 
     <p class="formula-note">
-      気象データはOpen-Meteo。画面表示中は15分ごとに更新します。潮位は平良の推算値、水平線の視認度は気象・天文データから求めた撮影の目安です。
+      気象データはOpen-Meteo。画面表示中は15分ごとに更新します。撮影アシストの潮位は平良の簡易推算値です。水平線の視認度は気象・天文データから求めた撮影の目安です。
     </p>
     </main>
     <nav class="app-nav" aria-label="画面切替">
@@ -5585,10 +5601,115 @@
         </div>
       `;
 
-      renderTidePanel(tides, item.hourStr);
+      renderSelectedTides(item, tides);
     }
 
-    function renderTidePanel(tides, currentHourStr) {
+
+    const marineTidePoints = {
+      ikema: [24.939, 125.245],
+      irabu: [24.825, 125.18],
+      kurima: [24.722, 125.25],
+      higashi: [24.722, 125.466]
+    };
+    const marineTideCache = new Map();
+    const tideLocationSelect = document.getElementById("tideLocationSelect");
+    let tideRenderVersion = 0;
+
+    function fetchMarineTides(location, today) {
+      const key = location + ":" + today;
+      const cached = marineTideCache.get(key);
+      if (cached && Date.now() - cached.startedAt < 3600000) return cached.promise;
+      for (const savedKey of marineTideCache.keys()) {
+        if (!savedKey.endsWith(":" + today)) marineTideCache.delete(savedKey);
+      }
+      const [latitude, longitude] = marineTidePoints[location];
+      const params = new URLSearchParams({
+        latitude, longitude, hourly: "sea_level_height_msl", timezone: "Asia/Tokyo",
+        forecast_days: "10", past_days: "1", cell_selection: "sea"
+      });
+      const promise = fetch("https://marine-api.open-meteo.com/v1/marine?" + params, {
+        signal: AbortSignal.timeout(12000)
+      }).then(async response => {
+        if (!response.ok) throw new Error("Marine forecast HTTP " + response.status);
+        const { hourly } = await response.json();
+        if (!hourly?.time?.length || !hourly.sea_level_height_msl?.some(Number.isFinite)) {
+          throw new Error("Marine forecast unavailable");
+        }
+        return new Map(hourly.time.flatMap((time, index) => {
+          const meters = hourly.sea_level_height_msl[index];
+          return Number.isFinite(meters) ? [[time, meters * 100]] : [];
+        }));
+      }).catch(error => {
+        if (marineTideCache.get(key)?.promise === promise) marineTideCache.delete(key);
+        throw error;
+      });
+      marineTideCache.set(key, { promise, startedAt: Date.now() });
+      return promise;
+    }
+
+    function getMarineTidesForDay(levels, date, tideName) {
+      const midnight = Date.parse(date + "T00:00Z");
+      const points = Array.from({length: 26}, (_, index) => {
+        const min = (index - 1) * 60;
+        const time = new Date(midnight + min * 60000).toISOString().slice(0, 16);
+        return { min, time: time.slice(11), cm: levels.get(time) };
+      });
+      const hours = points.slice(1, 25);
+      if (!hours.every(point => Number.isFinite(point.cm))) return null;
+      const highs = [], lows = [];
+      hours.forEach((point, index) => {
+        const before = points[index].cm;
+        const after = points[index + 2].cm;
+        if (!Number.isFinite(before) || !Number.isFinite(after)) return;
+        if (point.cm > before && point.cm >= after) highs.push({...point, cm: Math.round(point.cm)});
+        if (point.cm < before && point.cm <= after) lows.push({...point, cm: Math.round(point.cm)});
+      });
+      const samples = Number.isFinite(points[25].cm) ? [...hours, points[25]] : hours;
+      return { tideName, highs, lows, samples };
+    }
+
+    async function renderSelectedTides(item, hirara) {
+      const version = ++tideRenderVersion;
+      const location = tideLocationSelect.value;
+      const status = document.getElementById("tideSourceStatus");
+      document.getElementById("marineTideCredit").hidden = location === "hirara";
+      document.getElementById("tideNameBadge").textContent = hirara.tideName;
+      if (location === "hirara") {
+        status.textContent = "平良の簡易推算 · アプリ独自の潮位基準";
+        renderTidePanel(hirara, item.hourStr);
+        return;
+      }
+      document.getElementById("highTideList").textContent = "—";
+      document.getElementById("lowTideList").textContent = "—";
+      document.getElementById("tideChartSvg").replaceChildren();
+      const today = getMiyakoNow().isoHour.slice(0, 10);
+      const dayOffset = (Date.parse(item.dateStr) - Date.parse(today)) / 86400000;
+      if (dayOffset < 0 || dayOffset >= 10) {
+        status.textContent = "周辺海域の参考値は今日から10日間です。";
+        return;
+      }
+      status.textContent = "周辺海域の潮位を取得中…";
+      try {
+        const levels = await fetchMarineTides(location, today);
+        if (version !== tideRenderVersion) return;
+        const tides = getMarineTidesForDay(levels, item.dateStr, hirara.tideName);
+        if (!tides) {
+          status.textContent = "選択日の周辺海域の潮位データがありません。";
+          return;
+        }
+        status.textContent = "周辺海域の参考値 · 平均海面基準 · 満干潮は1時間刻みの目安";
+        renderTidePanel(tides, item.hourStr, true);
+      } catch {
+        if (version === tideRenderVersion) status.textContent = "周辺海域の潮位を取得できませんでした。地点を選び直すと再試行できます。";
+      }
+    }
+
+    tideLocationSelect.addEventListener("change", () => {
+      const item = hourlyData[selectedIndex];
+      if (item) renderSelectedTides(item, getDayAstroData(item.dateStr).tides);
+    });
+
+    function renderTidePanel(tides, currentHourStr, isMarine = false) {
       document.getElementById("tideNameBadge").textContent = tides.tideName;
       document.getElementById("highTideList").innerHTML = tides.highs.length
         ? tides.highs.map(h => `<strong>${h.time}</strong> (${h.cm}cm)`).join("<br>")
@@ -5598,7 +5719,9 @@
         : "--:--";
 
       const svg = document.getElementById("tideChartSvg");
-      const minCm = 0, maxCm = 230;
+      const heights = isMarine ? tides.samples.map(sample => sample.cm) : [];
+      const minCm = isMarine ? Math.min(-10, ...heights) : 0;
+      const maxCm = isMarine ? Math.max(10, ...heights) : 230;
       const pts = tides.samples.map(s => {
         const x = (s.min / 1440) * 300;
         const y = 49 - ((Math.max(minCm, Math.min(maxCm, s.cm)) - minCm) / (maxCm - minCm)) * 43;
