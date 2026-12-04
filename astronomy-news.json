@@ -1,0 +1,45 @@
+{
+  "feeds": {
+    "astroarts": [
+      {
+        "title": "火星が2027年2月に地球へ最接近",
+        "date": "2026-11-27",
+        "url": "https://www.astroarts.co.jp/article/hl/a/14795",
+        "source": "アストロアーツ",
+        "note": ""
+      },
+      {
+        "title": "2026年12月の星空ガイド",
+        "date": "2026-11-24",
+        "url": "https://www.astroarts.co.jp/article/hl/a/14787",
+        "source": "アストロアーツ",
+        "note": ""
+      },
+      {
+        "title": "2026年のふたご座流星群",
+        "date": "2026-11-13",
+        "url": "https://www.astroarts.co.jp/article/hl/a/14770",
+        "source": "アストロアーツ",
+        "note": ""
+      }
+    ],
+    "naoj": [
+      {
+        "title": "気球望遠鏡で太陽の磁場を観測",
+        "date": "2026-09-30",
+        "url": "https://www.nao.ac.jp/news/science/2026/20260930-sso.html",
+        "source": "国立天文台",
+        "note": ""
+      }
+    ],
+    "overseas": [
+      {
+        "title": "木星の衛星どうしが隠し合う現象",
+        "date": "2026-11-18",
+        "url": "https://skyandtelescope.org/astronomy-news/watch-jupiters-moons-eclipse-and-occult-one-another/",
+        "source": "Sky & Telescope",
+        "note": "木星のガリレオ衛星の食や掩蔽を紹介。宮古島での観測時刻は別途確認してください。"
+      }
+    ]
+  }
+}
