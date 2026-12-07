@@ -2602,7 +2602,7 @@
     </section>
 
     <p class="formula-note">
-      気象データはOpen-Meteo。画面表示中は15分ごとに更新します。撮影アシストの潮位は平良の簡易推算値です。水平線の視認度は気象・天文データから求めた撮影の目安です。
+      気象データはOpen-Meteo。天体観測指数は、夜空の暗さと気象条件から求めた0〜100点の目安です。画面表示中は15分ごとに更新します。撮影アシストの潮位は平良の簡易推算値です。水平線の視認度は気象・天文データから求めた撮影の目安です。
     </p>
     <section id="view-clouds" aria-labelledby="clouds-heading" hidden>
       <h2 class="view-heading" id="clouds-heading" tabindex="-1">雲・虹</h2>
@@ -5207,9 +5207,9 @@
     }
 
     // ==========================================
-    // 高精度 星空指数（夜間）＆ 青空指数（日中）0.5段階 + 季節別コメント
+    // 高精度 天体観測指数（夜間）＆ 青空指数（日中）0.5段階 + 季節別コメント
     // ==========================================
-    function calcStarryRaw({
+    function calcObservationRaw({
       cloudLow, cloudMid, cloudHigh, cloudTotal,
       precipProb, precipMm, humidity, dewDiff, visKm,
       moonIllum, moonAltDeg, sunAltDeg, weatherCode
@@ -5241,9 +5241,9 @@
       else if (weatherCode >= 51) score -= 15;
       else if (weatherCode === 45 || weatherCode === 48) score -= 18;
 
-      if (dewDiff < 2.5) score -= (2.5 - dewDiff) * 5.0;
-      if (visKm < 15) score -= (15 - visKm) * 1.2;
-      if (humidity > 85) score -= (humidity - 85) * 0.35;
+      if (visKm < 20) score -= (20 - visKm) * 1.5;
+      if (dewDiff < 2.5) score -= (2.5 - dewDiff) * 2;
+      if (humidity > 85) score -= (humidity - 85) * 0.2;
 
       return Math.max(0, Math.min(100, Math.round(score)));
     }
@@ -5545,7 +5545,7 @@
         const directRad = h.direct_radiation[idx];
         const weatherCode = h.weather_code[idx];
 
-        const starRaw = calcStarryRaw({
+        const starRaw = calcObservationRaw({
           cloudLow: cLow, cloudMid: cMid, cloudHigh: cHigh, cloudTotal: cTotal,
           precipProb: precip, precipMm, humidity: hum, dewDiff, visKm,
           moonIllum: moon.illumination, moonAltDeg, sunAltDeg: sunPos.altDeg, weatherCode
@@ -5665,7 +5665,7 @@
           const directRad = isNight ? 0 : Math.round(sunSin * 850 * Math.max(0.08, 1 - cLow * 0.01 - cMid * 0.005));
           const weatherCode = cTotal < 25 ? 0 : cTotal < 55 ? 2 : 3;
 
-          const starRaw = calcStarryRaw({
+          const starRaw = calcObservationRaw({
             cloudLow: cLow, cloudMid: cMid, cloudHigh: cHigh, cloudTotal: cTotal,
             precipProb: precip, precipMm, humidity: hum, dewDiff, visKm,
             moonIllum: moon.illumination, moonAltDeg, sunAltDeg: sunPos.altDeg, weatherCode
@@ -6863,12 +6863,22 @@
       }
     }
 
+
+    function getObservationComment(score) {
+      if (score >= 90) return { label: "絶好", title: "暗い天体を探しやすい", desc: "街明かりの少ない場所で、淡い星雲や星団なども探しやすい条件です。" };
+      if (score >= 75) return { label: "好条件", title: "星座や星団を観測しやすい", desc: "星座の形をたどったり、双眼鏡で星団を探したりしやすい条件です。" };
+      if (score >= 55) return { label: "まずまず", title: "明るい天体から探しやすい", desc: "明るい恒星や惑星を目印に、空の見通しがよい方向から観測してみましょう。" };
+      if (score >= 35) return { label: "条件次第", title: "見通しのよい方向を選ぶ", desc: "明るい天体を中心に探し、観測しやすい時間帯も見比べてみましょう。" };
+      return { label: "厳しめ", title: "観測条件は厳しめ", desc: "夜空全体を観測しづらい条件です。時間別評価の高い時間帯を確認してください。" };
+    }
+
     function renderHome(item) {
       renderSpotForecasts(item);
       renderTodayWeather();
       renderConditionRatings(document.getElementById("conditionRatingHours"), item);
-      const comment = getUmiJudgeInfo(item.rawScore).text;
       const score = item.rawScore;
+      const observation = item.isNight ? getObservationComment(score) : null;
+      const comment = observation?.label ?? getUmiJudgeInfo(score).text;
       const badge = document.getElementById("sourceTypeBadge");
       badge.textContent = item.isClimateRef ? "気候参考値" : "";
       badge.hidden = !item.isClimateRef;
@@ -6876,13 +6886,13 @@
       const rating = item.score5;
       const rank = getRankInfo(rating, item.isNight, Number(item.dateStr.slice(5, 7)));
       const title = document.getElementById("rankTitle");
-      title.textContent = rank.title;
+      title.textContent = observation?.title ?? rank.title;
       const source = item.isClimateRef ? "月別気候＋天文計算。 " : "";
-      document.getElementById("rankDesc").textContent = source + rank.desc.split("。")[0] + "。";
-      document.getElementById("mainIndexCardTitle").textContent = comment + "（" + (item.isNight ? "夜間" : "日中") + "）";
+      document.getElementById("rankDesc").textContent = source + (observation?.desc ?? rank.desc.split("。")[0] + "。");
+      document.getElementById("mainIndexCardTitle").textContent = item.isNight ? "天体観測指数（夜間）" : comment + "（日中）";
       document.getElementById("gaugeSubLabel").textContent = comment;
       document.getElementById("gaugeArc").style.strokeDashoffset = String(414.69 * (1 - score / 100));
-      document.getElementById("mainScoreValue").textContent = score + "%";
+      document.getElementById("mainScoreValue").textContent = score + (item.isNight ? "点" : "%");
       document.getElementById("gaugeSubRating").innerHTML = renderEmojiRating(rating, item.isNight);
       document.getElementById("metricTemp").textContent = item.temp.toFixed(1) + "℃";
       document.getElementById("metricHumidity").textContent = item.humidity + "%";
@@ -7289,7 +7299,7 @@
 
         const advice = ev.inActive
           ? (moonGood
-              ? `◎ 月明かり少なく好条件 (輝面率${illumPct}%・星空指数 ${selectedItem.starRaw}%)`
+              ? `◎ 月明かり少なく好条件 (輝面率${illumPct}%・天体観測指数 ${selectedItem.starRaw}点)`
               : `△ 月明かりあり(輝面率${illumPct}%)：月と逆方向を中心に観察がおすすめ`)
           : `極大日: ${ev.peak[0]}月${ev.peak[1]}日頃 • ${ev.dir}`;
 
@@ -7483,7 +7493,7 @@
         directRad: row.direct_radiation, sunAltDeg: item.sunPos.altDeg,
         moonIllum: item.moon.illumination, moonAltDeg: item.moonAltDeg
       };
-      return item.isNight ? calcStarryRaw(inputs) : calcBlueSkyRaw(inputs);
+      return item.isNight ? calcObservationRaw(inputs) : calcBlueSkyRaw(inputs);
     }
 
     function renderSpotForecasts(item = hourlyData[selectedIndex]) {
