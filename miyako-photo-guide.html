@@ -1926,20 +1926,27 @@
 
     .today-weather { margin-bottom: 12px; }
     .now-weather { padding: 10px; background: #164048; border: 1px solid #397b74; border-radius: 9px; }
-    .now-weather-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-    .now-weather-header h4 { font-size: .95rem; }
-    .now-weather-header time { color: #b7fff1; font-size: .82rem; font-weight: 600; }
-    .now-weather-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-top: 7px; }
-    .now-weather-summary { margin: 0; color: #fff; line-height: 1.25; overflow-wrap: anywhere; }
-    .now-weather-reading { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px 10px; }
-    #nowWeatherIcon { font-size: 1.75rem; line-height: 1; }
-    #nowWeatherTemperature { font-size: .82rem; font-weight: 600; }
-    #nowWeatherTemperature.has-reading { font-size: clamp(1.25rem, 5vw, 1.65rem); font-weight: 750; white-space: nowrap; }
-    #nowWeatherDescription { display: block; margin-top: 3px; color: #d2e8f0; text-align: center; font-size: .75rem; }
-    #nowWeatherObservationNote { display: block; margin-top: 3px; color: #d1e6ed; font-size: .72rem; }
-    .now-weather-wind { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px 6px; margin: 0; padding-left: 8px; border-left: 1px solid #56838a; }
-    .now-weather-wind dt { color: #d2e8f0; font-size: .75rem; }
-    .now-weather-wind dd { margin: 0; color: #fff; font-size: .88rem; font-weight: 700; white-space: nowrap; }
+    .now-weather-header { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+    .now-weather-header h4 { flex: none; margin: 0; font-size: clamp(.82rem, 3.8vw, .95rem); }
+    .now-airports { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+    .now-airport { min-width: 0; padding: 7px clamp(3px, 1.3vw, 7px); border-radius: 8px; background: #12353a; text-align: center; overflow-wrap: anywhere; }
+    .now-weather-times, .now-airport-details { color: #d2e8f0; font-size: .72rem; }
+    .now-weather-times { font-size: clamp(.68rem, 3vw, .8rem); font-variant-numeric: tabular-nums; }
+    .now-airport h5 { margin: 0; font-size: clamp(.67rem, 3.2cqw, .88rem); white-space: nowrap; }
+    .now-airport-reading, .now-airport-details { display: flex; align-items: center; justify-content: center; gap: clamp(3px, 1.4cqw, 7px); }
+    .now-airport-icon { flex: 0 0 auto; font-size: clamp(.9rem, 4.2cqw, 1.35rem); line-height: 1; }
+    .now-airport-temperature { font-size: clamp(.8rem, 3.9cqw, 1.25rem); white-space: nowrap; line-height: 1.25; }
+    .now-airport-details { margin-top: 4px; font-size: clamp(.64rem, 3cqw, .78rem); }
+    .now-airport-details span { white-space: nowrap; }
+    .now-airport-units { display: none; }
+    @media (max-width: 420px) {
+      .now-airport { padding-inline: 3px; }
+      .now-airport-unit { display: none; }
+      .now-airport-units { display: block; margin: 4px 0 0; color: #d2e8f0; font-size: .68rem; text-align: right; }
+    }
+    #nowWeatherIcon { font-size: 1.45rem; line-height: 1; }
+    .now-weather-forecast { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #56838a; font-size: .8rem; color: #e2f3fa; }
+    #nowWeatherForecastTime { font-weight: 700; }
     .today-hourly-weather { margin-top: 10px; }
     .hourly-weather-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .hourly-weather-grid > div {
@@ -2112,22 +2119,34 @@
       <section id="todayWeatherCard" class="glass-card today-weather" aria-label="4日間の気象情報">
         <p id="todayWeatherStatus">気象データ取得待ち</p>
         <section class="now-weather" id="nowWeather" aria-labelledby="nowWeatherHeading">
-          <div class="now-weather-header">
-            <h4 id="nowWeatherHeading">現在の時間帯</h4>
-            <time id="nowWeatherTime"></time>
+          <div class="now-weather-header"><h4 id="nowWeatherHeading">現在の観測</h4><span class="now-weather-times" id="nowWeatherTimes">観測時刻 —</span></div>
+          <div class="now-airports">
+            <section class="now-airport" data-observation-station="93042" aria-labelledby="airport-93042">
+              <div class="now-airport-reading">
+                <h5 id="airport-93042">宮古空港</h5>
+                <span class="now-airport-icon" data-observation="icon" role="img" aria-label="天気 —">—</span>
+                <strong class="now-airport-temperature" data-observation="temperature">—</strong>
+              </div>
+              <div class="now-airport-details">
+                <span><span data-observation="wind">風 —</span><span class="now-airport-unit" data-observation="wind-unit" hidden>m/s</span></span>
+                <span><span data-observation="rain">雨 —</span><span class="now-airport-unit" data-observation="rain-unit" hidden>mm</span></span>
+              </div>
+            </section>
+            <section class="now-airport" data-observation-station="93012" aria-labelledby="airport-93012">
+              <div class="now-airport-reading">
+                <h5 id="airport-93012">下地島空港</h5>
+                <span class="now-airport-icon" data-observation="icon" role="img" aria-label="天気 —">—</span>
+                <strong class="now-airport-temperature" data-observation="temperature">—</strong>
+              </div>
+              <div class="now-airport-details">
+                <span><span data-observation="wind">風 —</span><span class="now-airport-unit" data-observation="wind-unit" hidden>m/s</span></span>
+                <span><span data-observation="rain">雨 —</span><span class="now-airport-unit" data-observation="rain-unit" hidden>mm</span></span>
+              </div>
+            </section>
           </div>
-          <div class="now-weather-body">
-            <p id="nowWeatherSummary" class="now-weather-summary">
-              <span class="now-weather-reading"><span id="nowWeatherIcon" aria-hidden="true" hidden></span><span id="nowWeatherTemperature"></span></span>
-              <span id="nowWeatherDescription" hidden></span>
-              <span id="nowWeatherObservationNote" hidden>前回の観測値</span>
-            </p>
-            <dl class="now-weather-wind">
-              <dt>風向/風速</dt>
-              <dd id="nowWeatherWind"></dd>
-              <dt title="降水確率は予報、降水量は直近1時間の観測値">降水確率/量</dt>
-              <dd id="nowWeatherRain"></dd>
-            </dl>
+          <p class="now-airport-units">風速 m/s · 過去1時間の雨量 mm</p>
+          <div class="now-weather-forecast" id="nowWeatherForecast" hidden>
+            <span id="nowWeatherForecastTime"></span><span id="nowWeatherIcon" aria-hidden="true"></span><span id="nowWeatherDescription"></span>
           </div>
         </section>
         <section id="todayHourlyWeather" class="today-hourly-weather" aria-label="時間別の天気予報" hidden>
@@ -2602,7 +2621,7 @@
     </section>
 
     <p class="formula-note">
-      気象データはOpen-Meteo。天体観測指数は、夜空の暗さと気象条件から求めた0〜100点の目安です。画面表示中は15分ごとに更新します。撮影アシストの潮位は平良の簡易推算値です。水平線の視認度は気象・天文データから求めた撮影の目安です。
+      気象予報はJMA MSMを優先し、期間外や欠測項目はOpen-Meteoの通常予報で補います。天体観測指数は、夜空の暗さと気象条件から求めた0〜100点の目安です。画面表示中は15分ごとに更新します。撮影アシストの潮位は平良の簡易推算値です。水平線の視認度は気象・天文データから求めた撮影の目安です。
     </p>
     <section id="view-clouds" aria-labelledby="clouds-heading" hidden>
       <h2 class="view-heading" id="clouds-heading" tabindex="-1">雲・虹</h2>
@@ -5432,6 +5451,20 @@
     // ==========================================
     const FORECAST_CACHE_KEY = "miyako-open-meteo-v1";
 
+    function mergeHomeForecast(standard, msm) {
+      if (!Array.isArray(standard.hourly?.time) || !Array.isArray(msm?.time)) return standard;
+      const msmHours = new Map(msm.time.map((time, index) => [time, index]));
+      const hourly = { ...standard.hourly };
+      for (const field of SPOT_MSM_FIELDS) {
+        if (!Array.isArray(msm[field]) || !Array.isArray(hourly[field])) continue;
+        hourly[field] = hourly.time.map((time, index) => {
+          const value = msm[field][msmHours.get(time)];
+          return Number.isFinite(value) ? value : standard.hourly[field][index];
+        });
+      }
+      return { ...standard, hourly };
+    }
+
     async function fetchWeather(isAuto = false) {
       if (isFetching) return;
       isFetching = true;
@@ -5456,9 +5489,16 @@
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 12000);
       try {
-        const res = await fetch(url, { cache: "no-store", signal: controller.signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const forecast = usableForecast(await res.json());
+        const [standard, msm] = await Promise.all([
+          fetch(url, { cache: "no-store", signal: controller.signal }).then(response => {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.json();
+          }),
+          requestSpotForecast([[MIYAKO_LAT, MIYAKO_LON]], true, AbortSignal.timeout(7000))
+            .then(([forecast]) => forecast?.hourly)
+            .catch(() => null)
+        ]);
+        const forecast = usableForecast(mergeHomeForecast(standard, msm));
         processApiData(forecast, prevSelection);
         lastFetchMs = Date.now();
         try {
@@ -6691,45 +6731,79 @@
     }
 
     const AMEDAS_ROOT = "https://www.jma.go.jp/bosai/amedas/data/";
-    const AMEDAS_MAX_AGE_MS = 60 * 60000;
-    let lastObservation = null;
+    const airportCards = [...document.querySelectorAll("[data-observation-station]")];
+    let airportObservations = new Map();
+    let airportSky = {};
     let lastObservationAttempt = 0;
     let observationLoading = false;
-    let observationFailed = false;
+
+    function observationTime(stamp, maxAgeMinutes) {
+      const timestamp = Date.parse(stamp);
+      const age = Date.now() - timestamp;
+      if (!(age >= 0 && age < maxAgeMinutes * 60000)) return null;
+      const jst = new Date(timestamp + 9 * 3600000).toISOString();
+      return jst.slice(5, 10).replace("-", "/") + " " + jst.slice(11, 16);
+    }
+
+    function renderAirportObservation(card, observation, sky) {
+      const display = key => card.querySelector('[data-observation="' + key + '"]');
+      const stamp = observationTime(observation?.stamp, 60);
+      const values = stamp ? observation : {};
+      const skyStamp = observationTime(sky?.observedAt, 120);
+      const hasSky = sky?.station === card.dataset.observationStation && skyStamp &&
+        typeof sky.icon === "string" && typeof sky.text === "string";
+      const icon = display("icon");
+      const skyLabel = hasSky ? sky.text + " · " + skyStamp + "観測" : "天気 —";
+      icon.textContent = hasSky ? sky.icon : "—";
+      icon.setAttribute("aria-label", skyLabel);
+      icon.title = skyLabel;
+      const {temperature, speed, direction, rain} = values;
+      display("temperature").textContent = Number.isFinite(temperature) ? temperature.toFixed(1) + "℃" : "—";
+      display("rain").textContent = "雨 " + (Number.isFinite(rain) ? rain.toFixed(1) : "—");
+      display("rain").title = "過去1時間の雨量";
+      display("rain-unit").hidden = !Number.isFinite(rain);
+      const compass = direction === 0 ? "静穏" : Number.isFinite(direction) ? getDirectionName16(direction * 22.5).jp : "—";
+      display("wind").textContent = compass === "—" && !Number.isFinite(speed) ? "風 —"
+        : compass + " " + (Number.isFinite(speed) ? speed.toFixed(1) : "—");
+      display("wind").title = "風向・風速";
+      display("wind-unit").hidden = !Number.isFinite(speed);
+      return stamp ? { label: stamp, value: observation.stamp } : null;
+    }
 
     function renderCurrentObservation() {
-      const time = document.getElementById("nowWeatherTime");
-      const forecast = hourlyData.find(item => item.time === getMiyakoNow().isoHour && !item.isClimateRef);
-      const icon = document.getElementById("nowWeatherIcon");
-      const weather = forecast ? getWeatherCodeInfo(forecast.weatherCode, forecast.isNight) : null;
-      icon.hidden = !weather;
-      icon.textContent = weather?.icon ?? "";
-      icon.title = weather ? "天気予報：" + weather.text : "";
-      const description = document.getElementById("nowWeatherDescription");
-      description.hidden = !weather;
-      description.textContent = weather ? weather.text + "（予報）" : "";
-      const amount = lastObservation?.precipitation;
-      const rain = document.getElementById("nowWeatherRain");
-      const probability = forecast ? forecast.precip + "%" : "—";
-      const observedRain = Number.isFinite(amount) ? amount.toFixed(1) + " mm" : "—";
-      rain.textContent = probability + " / " + observedRain;
-      rain.setAttribute("aria-label", "降水確率（予報）" + probability + "、1時間降水量（観測）" + observedRain);
-      const summary = document.getElementById("nowWeatherTemperature");
-      summary.classList.toggle("has-reading", Boolean(lastObservation));
-      const wind = document.getElementById("nowWeatherWind");
-      if (!lastObservation) {
-        summary.textContent = observationFailed ? "観測値を取得できませんでした" : "観測値を取得中…";
-        wind.textContent = "—";
-        return;
+      const stamps = Array.from(airportCards, card => {
+        const station = card.dataset.observationStation;
+        return renderAirportObservation(card, airportObservations.get(station), airportSky[station]);
+      });
+      const times = document.getElementById("nowWeatherTimes");
+      const sameTime = stamps[0]?.label === stamps[1]?.label;
+      times.textContent = sameTime ? "観測時刻 " : "";
+      const appendTime = stamp => {
+        if (!stamp) {
+          times.append("—");
+          return;
+        }
+        const time = document.createElement("time");
+        time.dateTime = stamp.value;
+        time.textContent = stamp.label.slice(-5);
+        time.title = stamp.label + " 観測";
+        time.setAttribute("aria-label", time.title);
+        times.append(time);
+      };
+      if (sameTime) {
+        appendTime(stamps[0]);
+      } else {
+        times.append("宮古 ");
+        appendTime(stamps[0]);
+        times.append(" / 下地島 ");
+        appendTime(stamps[1]);
       }
-      const { stamp, temperature, speed, direction } = lastObservation;
-      const stale = Date.now() - Date.parse(stamp) >= AMEDAS_MAX_AGE_MS;
-      time.dateTime = stamp;
-      time.textContent = stamp.slice(5, 10).replace("-", "/") + " " + stamp.slice(11, 16) + " 観測";
-      summary.textContent = temperature.toFixed(1) + "℃";
-      document.getElementById("nowWeatherObservationNote").hidden = !(stale || observationFailed);
-      wind.textContent = direction === 0 ? "静穏 / " + speed.toFixed(1) + " m/s"
-        : getDirectionName16(direction * 22.5).jp + " / " + speed.toFixed(1) + " m/s";
+      const forecast = hourlyData.find(item => item.time === getMiyakoNow().isoHour && !item.isClimateRef);
+      const weather = forecast ? getWeatherCodeInfo(forecast.weatherCode, forecast.isNight) : null;
+      document.getElementById("nowWeatherForecast").hidden = !weather;
+      document.getElementById("nowWeatherForecastTime").textContent = forecast ? forecast.time.slice(11, 16) + "の天気予報（宮古島周辺）" : "";
+      document.getElementById("nowWeatherIcon").textContent = weather?.icon ?? "";
+      document.getElementById("nowWeatherDescription").textContent = weather ? weather.text + " · 降水確率 " + forecast.precip + "%" : "";
     }
 
     async function fetchObservationFile(path) {
@@ -6740,48 +6814,67 @@
       return path.endsWith(".json") ? response.json() : response.text();
     }
 
+    async function readAirportObservation(station, latest) {
+      const latestMs = Date.parse(latest);
+      const latestKey = latest.slice(0, 19).replace(/\D/g, "");
+      for (const offset of [0, 3]) {
+        const jst = new Date(latestMs + (9 - offset) * 3600000).toISOString();
+        const day = jst.slice(0, 10).replaceAll("-", "");
+        const block = String(Math.floor(Number(jst.slice(11, 13)) / 3) * 3).padStart(2, "0");
+        let rows;
+        try { rows = await fetchObservationFile("point/" + station + "/" + day + "_" + block + ".json"); }
+        catch { continue; }
+        for (const key of Object.keys(rows).filter(key => /^\d{14}$/.test(key) && key <= latestKey).sort().reverse()) {
+          const row = rows[key];
+          const read = field => row?.[field]?.[1] === 0 && Number.isFinite(row[field][0]) ? row[field][0] : null;
+          const temperature = read("temp");
+          const rawSpeed = read("wind");
+          const speed = rawSpeed !== null && rawSpeed >= 0 ? rawSpeed : null;
+          const rawDirection = read("windDirection");
+          const direction = Number.isInteger(rawDirection) && rawDirection >= 0 && rawDirection <= 16 ? rawDirection : null;
+          const amount = read("precipitation1h");
+          const rain = amount !== null && amount >= 0 ? amount : null;
+          if ([temperature, speed, direction, rain].every(value => value === null)) continue;
+          const stamp = key.slice(0, 4) + "-" + key.slice(4, 6) + "-" + key.slice(6, 8) +
+            "T" + key.slice(8, 10) + ":" + key.slice(10, 12) + ":" + key.slice(12, 14) + "+09:00";
+          return {stamp, temperature, speed, direction, rain};
+        }
+      }
+      return null;
+    }
+
+    async function refreshAirportReadings() {
+      const latest = (await fetchObservationFile("latest_time.txt")).trim();
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(latest) || !Number.isFinite(Date.parse(latest))) return new Map();
+      const readings = await Promise.allSettled(airportCards.map(async card => {
+        const station = card.dataset.observationStation;
+        return [station, await readAirportObservation(station, latest)];
+      }));
+      return new Map(readings.flatMap(result => result.status === "fulfilled" ? [result.value] : []));
+    }
+
+    async function refreshAirportSky() {
+      const url = location.protocol === "file:"
+        ? "https://panapari764-code.github.io/miyako-photo-app/current-weather.json" : "./current-weather.json";
+      const response = await fetch(url, {cache: "no-cache", signal: AbortSignal.timeout(8000)});
+      if (!response.ok) throw new Error("Observed sky unavailable");
+      return (await response.json()).airports ?? {};
+    }
+
     async function refreshCurrentObservation(force = false) {
       if (observationLoading || (!force && Date.now() - lastObservationAttempt < 10 * 60000)) return;
       observationLoading = true;
       lastObservationAttempt = Date.now();
       try {
-        const latest = (await fetchObservationFile("latest_time.txt")).trim();
-        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(latest)) throw new Error("Invalid AMeDAS timestamp");
-        const latestMs = Date.parse(latest);
-        if (!Number.isFinite(latestMs)) throw new Error("Invalid AMeDAS date");
-        const latestKey = latest.slice(0, 19).replace(/\D/g, "");
-        for (const offset of [0, 3]) {
-          const jst = new Date(latestMs + (9 - offset) * 3600000).toISOString();
-          const date = jst.slice(0, 10).replaceAll("-", "");
-          const block = String(Math.floor(Number(jst.slice(11, 13)) / 3) * 3).padStart(2, "0");
-          let rows;
-          try { rows = await fetchObservationFile("point/93041/" + date + "_" + block + ".json"); }
-          catch { continue; }
-          for (const key of Object.keys(rows).filter(key => /^\d{14}$/.test(key) && key <= latestKey).sort().reverse()) {
-            const row = rows[key];
-            const usable = key => row?.[key]?.[1] === 0 && Number.isFinite(row[key][0]);
-            if (!["temp", "wind", "windDirection"].every(usable)) continue;
-            const [direction] = row.windDirection;
-            const [speed] = row.wind;
-            if (!Number.isInteger(direction) || direction < 0 || direction > 16 || speed < 0) continue;
-            const stamp = key.slice(0, 4) + "-" + key.slice(4, 6) + "-" + key.slice(6, 8) +
-              "T" + key.slice(8, 10) + ":" + key.slice(10, 12) + ":" + key.slice(12, 14) + "+09:00";
-            if (!lastObservation || stamp >= lastObservation.stamp) {
-              lastObservation = {
-                stamp, temperature: row.temp[0], speed, direction,
-                precipitation: usable("precipitation1h") && row.precipitation1h[0] >= 0 ? row.precipitation1h[0] : null
-              };
-            }
-            observationFailed = false;
-            return;
-          }
-        }
-        throw new Error("No valid AMeDAS observations");
-      } catch {
-        observationFailed = true;
+        const [readings, sky] = await Promise.all([
+          refreshAirportReadings().catch(() => new Map()),
+          refreshAirportSky().catch(() => ({}))
+        ]);
+        airportObservations = readings;
+        airportSky = sky;
+        renderCurrentObservation();
       } finally {
         observationLoading = false;
-        renderCurrentObservation();
       }
     }
 
@@ -7480,7 +7573,8 @@
     const SPOT_FORECAST_FIELDS = ["weather_code", "is_day", "temperature_2m", "cloud_cover",
       "cloud_cover_low", "precipitation", "wind_direction_10m", "wind_speed_10m"];
     const SPOT_FORECAST_RATING_FIELDS = ["cloud_cover_mid", "cloud_cover_high", "relative_humidity_2m",
-      "dew_point_2m", "direct_radiation", "precipitation_probability"];
+      "dew_point_2m", "direct_radiation", "precipitation_probability", "visibility"];
+    const SPOT_MSM_FIELDS = [...SPOT_FORECAST_FIELDS, "cloud_cover_mid", "cloud_cover_high", "relative_humidity_2m"];
     const spotForecastCache = new Map();
 
     function spotForecastScore(row, item) {
@@ -7490,7 +7584,7 @@
         cloudHigh: row.cloud_cover_high, cloudTotal: row.cloud_cover,
         precipProb: row.precipitation_probability, precipMm: row.precipitation, weatherCode: row.weather_code, humidity: row.relative_humidity_2m,
         dewDiff: row.dew_point_2m == null ? undefined : Math.max(0, row.temperature_2m - row.dew_point_2m),
-        directRad: row.direct_radiation, sunAltDeg: item.sunPos.altDeg,
+        directRad: row.direct_radiation, visKm: row.visibility / 1000, sunAltDeg: item.sunPos.altDeg,
         moonIllum: item.moon.illumination, moonAltDeg: item.moonAltDeg
       };
       return item.isNight ? calcObservationRaw(inputs) : calcBlueSkyRaw(inputs);
@@ -7557,38 +7651,58 @@
       }
     }
 
-    async function fetchSpotForecastBatch(names, signal) {
-      const points = names.map(name => SPOT_FORECAST_POINTS[name]);
+    async function requestSpotForecast(points, msm, signal) {
       const query = new URLSearchParams({
         latitude: points.map(point => point[0]).join(","),
         longitude: points.map(point => point[1]).join(","),
-        hourly: [...SPOT_FORECAST_FIELDS, ...SPOT_FORECAST_RATING_FIELDS].join(","),
+        hourly: (msm ? SPOT_MSM_FIELDS : [...SPOT_FORECAST_FIELDS, ...SPOT_FORECAST_RATING_FIELDS]).join(","),
         forecast_days: "4", timezone: "Asia/Tokyo", wind_speed_unit: "ms", cell_selection: "land"
       });
-      const response = await fetch("https://api.open-meteo.com/v1/forecast?" + query, { signal, cache: "no-store" });
+      if (msm) query.set("models", "jma_msm");
+      const endpoint = msm ? "jma" : "forecast";
+      const response = await fetch("https://api.open-meteo.com/v1/" + endpoint + "?" + query, { signal, cache: "no-store" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const payload = await response.json();
       const forecasts = Array.isArray(payload) ? payload : [payload];
-      if (forecasts.length !== names.length) throw new Error("Unexpected location forecast count");
-      return names.filter((name, index) => !saveSpotForecast(name, forecasts[index]?.hourly));
+      if (forecasts.length !== points.length) throw new Error("Unexpected location forecast count");
+      return forecasts;
     }
 
-    function saveSpotForecast(name, hourly) {
+    async function fetchSpotForecastBatch(names, signal) {
+      const points = names.map(name => SPOT_FORECAST_POINTS[name]);
+      const [primary, backup] = await Promise.allSettled([
+        requestSpotForecast(points, true, signal),
+        requestSpotForecast(points, false, signal)
+      ]);
+      return names.filter((name, index) => {
+        const rows = mergeSpotForecastRows(primary.value?.[index]?.hourly, backup.value?.[index]?.hourly);
+        if (!rows.size) return true;
+        spotForecastCache.set(name, { rows, savedAt: Date.now() });
+        return false;
+      });
+    }
+
+    function mergeSpotForecastRows(msm, standard) {
+      const indexTimes = hourly => new Map((hourly?.time ?? []).flatMap((time, index) =>
+        typeof time === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time) ? [[time, index]] : []));
+      const primary = indexTimes(msm);
+      const backup = indexTimes(standard);
       const rows = new Map();
-      for (const [index, time] of (hourly?.time ?? []).entries()) {
-        if (typeof time !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time)) continue;
-        const values = SPOT_FORECAST_FIELDS.map(field => [field, hourly[field]?.[index]]);
-        if (values.every(([, value]) => Number.isFinite(value))) {
-          for (const field of SPOT_FORECAST_RATING_FIELDS) {
-            const value = hourly[field]?.[index];
-            if (Number.isFinite(value)) values.push([field, value]);
+      for (const time of new Set([...primary.keys(), ...backup.keys()])) {
+        const row = {};
+        for (const field of [...SPOT_FORECAST_FIELDS, ...SPOT_FORECAST_RATING_FIELDS]) {
+          const value = msm?.[field]?.[primary.get(time)];
+          const fallback = standard?.[field]?.[backup.get(time)];
+          if (Number.isFinite(value)) {
+            row[field] = value;
+          } else if (Number.isFinite(fallback)) {
+            row[field] = fallback;
           }
-          rows.set(time, Object.fromEntries(values));
         }
+        if (!SPOT_FORECAST_FIELDS.every(field => Number.isFinite(row[field]))) continue;
+        rows.set(time, row);
       }
-      if (!rows.size) return false;
-      spotForecastCache.set(name, { rows, savedAt: Date.now() });
-      return true;
+      return rows;
     }
 
     async function loadVisibleSpotForecast(force = false) {
