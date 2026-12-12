@@ -1925,7 +1925,7 @@
     }
 
     .today-weather { margin-bottom: 12px; }
-    .now-weather { padding: 10px; background: #164048; border: 1px solid #397b74; border-radius: 9px; }
+    .now-weather { container-type: inline-size; padding: 10px; background: #164048; border: 1px solid #397b74; border-radius: 9px; }
     .now-weather-header { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
     .now-weather-header h4 { flex: none; margin: 0; font-size: clamp(.82rem, 3.8vw, .95rem); }
     .now-airports { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
@@ -1938,14 +1938,13 @@
     .now-airport-temperature { font-size: clamp(.8rem, 3.9cqw, 1.25rem); white-space: nowrap; line-height: 1.25; }
     .now-airport-details { margin-top: 4px; font-size: clamp(.64rem, 3cqw, .78rem); }
     .now-airport-details span { white-space: nowrap; }
-    .now-airport-units { display: none; }
-    @media (max-width: 420px) {
-      .now-airport { padding-inline: 3px; }
-      .now-airport-unit { display: none; }
-      .now-airport-units { display: block; margin: 4px 0 0; color: #d2e8f0; font-size: .68rem; text-align: right; }
+    .now-airport-unit { margin-inline-start: .14em; }
+    @container (max-width: 315px) {
+      .now-airports { grid-template-columns: 1fr; }
+      .now-airport-details { font-size: .78rem; }
     }
     #nowWeatherIcon { font-size: 1.45rem; line-height: 1; }
-    .now-weather-forecast { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #56838a; font-size: .8rem; color: #e2f3fa; }
+    .now-weather-forecast { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; white-space: nowrap; margin-top: 8px; padding-top: 7px; border-top: 1px solid #56838a; font-size: clamp(.67rem, 3.7cqw, .8rem); color: #e2f3fa; }
     #nowWeatherForecastTime { font-weight: 700; }
     .today-hourly-weather { margin-top: 10px; }
     .hourly-weather-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -2144,8 +2143,7 @@
               </div>
             </section>
           </div>
-          <p class="now-airport-units">風速 m/s · 過去1時間の雨量 mm</p>
-          <div class="now-weather-forecast" id="nowWeatherForecast" hidden>
+          <div class="now-weather-forecast" id="nowWeatherForecast" role="group" aria-label="宮古島周辺の予報" hidden>
             <span id="nowWeatherForecastTime"></span><span id="nowWeatherIcon" aria-hidden="true"></span><span id="nowWeatherDescription"></span>
           </div>
         </section>
@@ -6801,9 +6799,10 @@
       const forecast = hourlyData.find(item => item.time === getMiyakoNow().isoHour && !item.isClimateRef);
       const weather = forecast ? getWeatherCodeInfo(forecast.weatherCode, forecast.isNight) : null;
       document.getElementById("nowWeatherForecast").hidden = !weather;
-      document.getElementById("nowWeatherForecastTime").textContent = forecast ? forecast.time.slice(11, 16) + "の天気予報（宮古島周辺）" : "";
+      document.getElementById("nowWeatherForecastTime").textContent = forecast ? forecast.time.slice(11, 16) + "の予報" : "";
       document.getElementById("nowWeatherIcon").textContent = weather?.icon ?? "";
-      document.getElementById("nowWeatherDescription").textContent = weather ? weather.text + " · 降水確率 " + forecast.precip + "%" : "";
+      const chance = Number.isFinite(forecast?.precip) ? forecast.precip + "%" : "—";
+      document.getElementById("nowWeatherDescription").textContent = weather ? weather.text + " · 降水 " + chance : "";
     }
 
     async function fetchObservationFile(path) {
