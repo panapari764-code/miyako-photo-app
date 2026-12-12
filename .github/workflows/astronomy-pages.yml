@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, master]
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,12 +36,21 @@ jobs:
           if [ -n "$PAGES_URL" ] && curl -fsSL --max-time 15 "$PAGES_URL/sky-events.json" -o previous-events.json; then
             python3 -c 'import json; data=json.load(open("previous-events.json")); assert isinstance(data.get("pages"), dict)' && cp previous-events.json sky-events.json || true
           fi
-      - run: python3 scripts/update_astronomy_news.py
-      - run: python3 scripts/update_sky_events.py
+      - name: Update astronomy information
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          case "$EVENT_NAME:$(date -u +%H)" in
+            schedule:00|schedule:06|schedule:12|schedule:18) ;;
+            schedule:*) exit 0 ;;
+          esac
+          python3 scripts/update_astronomy_news.py
+          python3 scripts/update_sky_events.py
+      - run: node scripts/update_current_weather.mjs
       - name: Stage the site
         run: |
           mkdir _site
-          cp index.html miyako-photo-guide.html astronomy-news.json sky-events.json sw.js manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png ICON-CREDITS.txt _site/
+          cp index.html miyako-photo-guide.html astronomy-news.json sky-events.json current-weather.json sw.js manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png ICON-CREDITS.txt _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
